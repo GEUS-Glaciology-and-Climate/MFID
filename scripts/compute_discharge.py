@@ -107,6 +107,11 @@ def filter_bad_v(v):
 # vel = filter_bad_v(vel)
 # vel = filter_bad_v(vel)
 
+# Coverage: 1 where the pixel is observed this month, 0 where it is gap-filled
+# below. Set here, after zeros became NaN (and after any outlier filter),
+# before the interpolation. Used for the *_coverage outputs (as raw2discharge.py
+# in the PROMICE ice_discharge workflow).
+fill = vel.notna().astype(float)
 
 vel = vel.interpolate(method='time', axis=1, limit_area='inside')
 vel.fillna(method='ffill', axis=1, inplace=True)
@@ -335,8 +340,7 @@ for px in bad[bad == True].index:
 # D_err :: The discharge error at pixel scale
 # D_fill :: The fill percentage for each pixel at each point in time
 D = (vel*th_ts).apply(lambda c: c * (200 * meta['err_2D'].values), axis=0) * 917 / 1E12
-# SHL: I will set fill to 1 - because it is not calculated as in the main code 
-fill = D/D
+# fill (coverage) is set from the observed velocities before interpolation
 # Don't adjust thickness over time
 # D = (vel).apply(lambda c: c * (200 * meta['err_2D'].values * th['thick'].values), axis=0) * 917 / 1E12
 
