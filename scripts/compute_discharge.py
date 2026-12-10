@@ -392,8 +392,18 @@ for s in D_sectors.index:
     s_idx = (DD['sectors'] == s)
     D_sectors_fill_weight.loc[s] = ((D[s_idx]*fill[s_idx])/D[s_idx].sum()).sum()
 
-# no gates is 1.4
-D_sectors.index = [1.1, 1.2, 1.3, 2.1, 2.2, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 5.0, 6.1, 6.2, 7.1, 7.2, 8.1, 8.2]
+# Zwally (2012) raster codes 1-19 -> drainage-system labels. 1.4 has no gates.
+# Look labels up by code, not by position: a sector whose gates all vanish
+# (as 2.2 did with the ENVEO fv1.0 baseline) drops out instead of shifting
+# every following label.
+zwally_labels = dict(zip(range(1, 20),
+                         [1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 3.1, 3.2, 3.3,
+                          4.1, 4.2, 4.3, 5.0, 6.1, 6.2, 7.1, 7.2, 8.1, 8.2]))
+unknown = set(D_sectors.index) - set(zwally_labels)
+assert not unknown, f"Zwally sector codes outside 1-19: {sorted(unknown)}"
+missing = [zwally_labels[c] for c in zwally_labels if c != 4 and c not in D_sectors.index]
+if missing: print(f"WARNING: no gates in Zwally sector(s) {missing}")
+D_sectors.index = D_sectors.index.map(zwally_labels)
 D_sectors_err.index = D_sectors.index
 D_sectors_fill_weight.index = D_sectors.index
 
