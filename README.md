@@ -15,8 +15,8 @@ Methods are described in Mankoff et al. (2020; DOI: 10.5194/essd-12-1367-2020).
 ## Dependencies
 
 - [Docker](https://docs.docker.com/get-docker/) — most steps run inside Docker images
-  - `hillerup/ice_discharge:grass` — GRASS GIS environment
-  - `hillerup/ice_discharge:conda` — Python/conda environment
+  - `mfid:grass` — GRASS GIS environment (built locally from `docker/grass`)
+  - `mfid:conda` — Python/conda environment (built locally from `docker/conda`)
 - `make`
 
 ## Setup
@@ -31,7 +31,16 @@ Methods are described in Mankoff et al. (2020; DOI: 10.5194/essd-12-1367-2020).
    Zwally (2012) sector shapefile `plot_data/Zwally_2012/sectors/` and the
    coastline `plot_data/Outlines/Kyst.shp`, used only by the sector map figure
    (`figs/sector_map_trend.png`). The folder name is case-sensitive.
-5. Run:
+5. Build the two Docker images from `docker/` once per machine:
+   ```bash
+   make docker
+   ```
+   This is the only step that downloads (base images and packages). The
+   images are tagged `mfid:grass` and `mfid:conda` locally and never pulled
+   from a registry; `make all` stops with a hint if they are missing. Rebuild
+   only on purpose: the Dockerfiles do not pin versions, so a rebuild can bring
+   newer GRASS or Python packages.
+6. Run:
    ```bash
    make
    ```

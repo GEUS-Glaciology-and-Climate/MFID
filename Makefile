@@ -2,19 +2,33 @@ container_cmd ?= docker
 container_args ?= run --user $(shell id -u):$(shell id -g) \
     --mount type=bind,src=${DATADIR},dst=/data \
     --mount type=bind,src=$(shell pwd),dst=/home/user \
-    --env PARALLEL="--delay 0.1 -j -1"
+    --env PARALLEL="--delay 0.1 -j -1" \
+    --pull never
 
-GRASS_EXEC = ${container_cmd} ${container_args} hillerup/ice_discharge:grass grass ./G/PERMANENT --exec
-CONDA_EXEC  = ${container_cmd} ${container_args} hillerup/ice_discharge:conda
+# Images are built locally from docker/ (`make docker`), never pulled from a
+# registry: `--pull never` makes a missing image an error instead of a download.
+IMG_GRASS ?= mfid:grass
+IMG_CONDA ?= mfid:conda
+
+GRASS_EXEC = ${container_cmd} ${container_args} $(IMG_GRASS) grass ./G/PERMANENT --exec
+CONDA_EXEC  = ${container_cmd} ${container_args} $(IMG_CONDA)
 
 STAMPS = .stamps
 
-all: docker G import gates export discharge figures
+all: images G import gates export discharge figures
 
 ## Docker images
+# Build both images from docker/. Downloads the base images and packages, so it
+# is never part of `all`: run it once per machine, and again only on purpose
+# (a rebuild can bring newer GRASS/Python packages).
 docker:
-	docker pull hillerup/ice_discharge:grass
-	docker pull hillerup/ice_discharge:conda
+	${container_cmd} build -t $(IMG_GRASS) docker/grass
+	${container_cmd} build -t $(IMG_CONDA) docker/conda
+
+# Fail early, with a hint, if the images have not been built on this machine.
+images:
+	@${container_cmd} image inspect $(IMG_GRASS) $(IMG_CONDA) > /dev/null 2>&1 || \
+	  { echo "Docker images $(IMG_GRASS) / $(IMG_CONDA) missing: run 'make docker' first"; exit 1; }
 
 ## GRASS database
 G:
