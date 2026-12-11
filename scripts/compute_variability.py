@@ -28,8 +28,8 @@ vel.rename(columns=parse_vel_col, inplace=True)
 vel.replace(0, np.nan, inplace=True)
 vel.sort_index(axis=1, inplace=True)
 vel = vel.interpolate(method='time', axis=1, limit_area='inside')
-vel.ffill(axis=1, inplace=True)
-vel.bfill(axis=1, inplace=True)
+vel = vel.ffill(axis=1)
+vel = vel.bfill(axis=1)
 vel = vel.loc[:, vel.columns >= STARTDATE]
 
 # --- Time-varying thickness (pixel × time) from saved DEM time series ---

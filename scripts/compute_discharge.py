@@ -114,8 +114,8 @@ def filter_bad_v(v):
 fill = vel.notna().astype(float)
 
 vel = vel.interpolate(method='time', axis=1, limit_area='inside')
-vel.fillna(method='ffill', axis=1, inplace=True)
-vel.fillna(method='bfill', axis=1, inplace=True)
+vel = vel.ffill(axis=1)
+vel = vel.bfill(axis=1)
 
 
 # vel[meta.name == TESTNAME].T.sort_index().head()
@@ -134,8 +134,8 @@ err.replace(0, np.nan, inplace=True)
 # err = err.loc[:,err.columns.year > 1985] # drop early years
 err.sort_index(axis='columns', inplace=True)
 # err.interpolate(method='time', limit_area='inside', axis=1 inplace=True)
-err.fillna(method='ffill', axis=1, inplace=True)
-err.fillna(method='backfill', axis=1, inplace=True)
+err = err.ffill(axis=1)
+err = err.bfill(axis=1)
 
 for c in err.columns[err.columns.duplicated()]:
     err.drop(columns=c, inplace=True)
@@ -228,8 +228,8 @@ th['thick_adj_400_err'] = [400/2. if T[0] <= 50 else T[1] for T in zip(th['thick
 
 D0 = (vel).apply(lambda c: c * (200 * th['thick'] * meta['err_2D'].values), axis=0) * 917 / 1E12
 D1 = (vel).apply(lambda c: c * (200 * th['thick_adj_300'] * meta['err_2D'].values), axis=0) * 917 / 1E12
-D0 = D0.sum(axis='rows').resample('1D').mean().interpolate(method='time', limit_area='inside',).resample('A').mean()
-D1 = D1.sum(axis='rows').resample('1D').mean().interpolate(method='time', limit_area='inside').resample('A').mean()
+D0 = D0.sum(axis='rows').resample('1D').mean().interpolate(method='time', limit_area='inside',).resample('YE').mean()
+D1 = D1.sum(axis='rows').resample('1D').mean().interpolate(method='time', limit_area='inside').resample('YE').mean()
 pd.concat([D0,D1, D1-D0], axis='columns', keys=['BedMachine','300','diff'])
 
 CUTOFF = 20
@@ -272,11 +272,11 @@ ax.set_ylim(0,yl[1])
 plt.savefig(f'./tmp/vel_thick_fit{SFX}.png', transparent=True, bbox_inches='tight', dpi=300)
 plt.savefig(f'./tmp/vel_thick_fit{SFX}.pdf', transparent=True, bbox_inches='tight', dpi=300)
             
-th['fit'] = th['thick']
+th['fit'] = th['thick'].astype(float)
 vel_where_thick_bad = vel_baseline.loc[th['bad'] == True, 'vel']
 th.loc[th['bad'] == True, 'fit'] = fits.predict(sm.add_constant(np.log10(vel_where_thick_bad)))
 # set err to thickness where fit
-th['fit_err'] = th['err']
+th['fit_err'] = th['err'].astype(float)
 th.loc[th['bad'] == True, 'fit_err'] = th.loc[th['bad'] == True, 'fit'] /2.
 
 
@@ -285,8 +285,8 @@ fits.summary()
 
 D0 = (vel).apply(lambda c: c * (200 * th['thick_adj_300'] * meta['err_2D'].values), axis=0) * 917 / 1E12
 D1 = (vel).apply(lambda c: c * (200 * th['fit'] * meta['err_2D'].values), axis=0) * 917 / 1E12
-D0 = D0.sum(axis='rows').resample('1D').mean().interpolate(method='time', limit_area='inside').resample('A').mean()
-D1 = D1.sum(axis='rows').resample('1D').mean().interpolate(method='time', limit_area='inside').resample('A').mean()
+D0 = D0.sum(axis='rows').resample('1D').mean().interpolate(method='time', limit_area='inside').resample('YE').mean()
+D1 = D1.sum(axis='rows').resample('1D').mean().interpolate(method='time', limit_area='inside').resample('YE').mean()
 pd.concat([D0,D1, D1-D0], axis='columns', keys=['300','fit','diff'])
 
 th[['thick','thick_adj_300','thick_adj_400','fit']].describe()

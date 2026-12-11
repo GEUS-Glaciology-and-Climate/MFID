@@ -18,7 +18,7 @@ for s in sectors:
     err_sector.loc[s] = [np.sum(D), np.sum(e_th), np.round(np.sum(e_th),10)/np.round(np.sum(D),10)*100]
 
 err_sector.loc['GIS'] = np.sum(err_sector, axis=0)
-err_sector.loc['GIS']['E%'] = err_sector.loc['GIS']['E']/err_sector.loc['GIS']['D']*100
+err_sector.loc['GIS', 'E%'] = err_sector.loc['GIS', 'E'] / err_sector.loc['GIS', 'D'] * 100
 
 err_sector.to_csv('./tmp/err_sector_mouginot.csv')
 
@@ -49,7 +49,7 @@ for s in sectors:
    err_sector.loc[s] = [np.sum(D), np.sum(e_th), np.round(np.sum(e_th),10)/np.round(np.sum(D),10)*100]
 
 err_sector.loc['GIS'] = np.sum(err_sector, axis=0)
-err_sector.loc['GIS']['E%'] = err_sector.loc['GIS']['E']/err_sector.loc['GIS']['D']*100
+err_sector.loc['GIS', 'E%'] = err_sector.loc['GIS', 'E'] / err_sector.loc['GIS', 'D'] * 100
 
 err_sector.to_csv('./tmp/err_region_mouginot.csv')
 
@@ -80,7 +80,7 @@ for g in gates:
     err_gate.loc[g] = [np.sum(D), np.sum(e_th), np.sum(e_th)/np.sum(D)*100]
 
 err_gate.loc['GIS'] = np.sum(err_gate, axis=0)
-err_gate.loc['GIS']['E%'] = err_gate.loc['GIS']['E']/err_gate.loc['GIS']['D']*100
+err_gate.loc['GIS', 'E%'] = err_gate.loc['GIS', 'E'] / err_gate.loc['GIS', 'D'] * 100
 
 gate_meta = pd.read_csv("./out/gate_meta.csv")
 err_gate['name'] = ''
