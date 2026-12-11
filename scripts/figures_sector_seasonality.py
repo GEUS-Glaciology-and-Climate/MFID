@@ -16,7 +16,7 @@ GROUP_NAMES = {'1': 'NO', '2': 'NE', '3': 'CE', '4': 'SE',
 SECTORS = list(D.columns)
 GROUPS  = [s.split('.')[0] for s in SECTORS]
 GROUP_IDS = sorted(set(GROUPS), key=int)
-cmap = cm.get_cmap('tab10', len(GROUP_IDS))
+cmap = plt.get_cmap('tab10', len(GROUP_IDS))
 GROUP_COLORS = {g: cmap(i) for i, g in enumerate(GROUP_IDS)}
 SECTOR_COLORS = {s: GROUP_COLORS[g] for s, g in zip(SECTORS, GROUPS)}
 
@@ -32,7 +32,7 @@ MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun',
 
 years_all = sorted(D.index.year.unique())
 norm7 = mcolors.Normalize(vmin=min(years_all), vmax=max(years_all))
-cmap7 = cm.get_cmap('plasma', len(years_all))
+cmap7 = plt.get_cmap('plasma', len(years_all))
 
 ncols = 3
 nrows = int(np.ceil(len(SECTORS) / ncols))

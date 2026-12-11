@@ -378,7 +378,7 @@ def plot_seasonal_panel(ax, ts, label, cmap, norm):
 
 years_all = sorted(D_gis.index.year.unique())
 norm7 = mcolors.Normalize(vmin=min(years_all), vmax=max(years_all))
-cmap7 = cm.get_cmap('plasma', len(years_all))
+cmap7 = plt.get_cmap('plasma', len(years_all))
 
 fig7, axes = plt.subplots(6, 1, figsize=(9, 13))
 
