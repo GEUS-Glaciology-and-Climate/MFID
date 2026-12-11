@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 SECTORS_SHP = './plot_data/Zwally_2012/sectors/sectors.shp'
-COAST_SHP   = './plot_data/outlines/Kyst.shp'
+COAST_SHP   = './plot_data/Outlines/Kyst.shp'
 
 sectors = gpd.read_file(SECTORS_SHP)
 # cat encodes the sector ID directly: tens digit = main sector, ones digit = sub-sector

@@ -27,7 +27,11 @@ Methods are described in Mankoff et al. (2020; DOI: 10.5194/essd-12-1367-2020).
    ```bash
    export DATADIR=/path/to/data
    ```
-4. Run:
+4. Copy `plot_data/` into the repository root (not in git, ~27 MB): the
+   Zwally (2012) sector shapefile `plot_data/Zwally_2012/sectors/` and the
+   coastline `plot_data/Outlines/Kyst.shp`, used only by the sector map figure
+   (`figs/sector_map_trend.png`). The folder name is case-sensitive.
+5. Run:
    ```bash
    make
    ```
@@ -107,5 +111,6 @@ MFID/
 │   ├── compute_errors.py
 │   └── figures.py
 ├── docker/                 ← Dockerfiles for the two images
+├── plot_data/              ← shapefiles for the sector map (not in git, copy by hand)
 └── out/                    ← output CSV files (generated)
 ```
